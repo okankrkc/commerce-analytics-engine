@@ -1,0 +1,11 @@
+const M = require('./load.js')().DASH_MODUL2, d = require('./sample-data.js')();
+const v = (ek) => ({ bugun: d.bugun, ilk: d.geri(460), kat: d.kat, gun: d.gun, ek });
+const ar = { bas: d.geri(29), bit: d.bugun, obas: d.geri(59), obit: d.geri(30) };
+console.log('RFM segments'); console.table(M.rfm(v(d.crm)).S);
+const z = M.zaman(v(d.crm)); console.log('Purchase timing: median gap', z.md, 'days,', z.w.length, 'customers overdue');
+const i = M.ikinci(v(d.crm)); console.log('Second order:', i.iki, 'of', i.n, 'customers bought again; median', i.md, 'days');
+const s = M.trendyolsiparis(v({ siparisler: d.pazar, kargo: {}, kapsamMin: null }), ar).t; console.log('Marketplace profit:', s.net.toFixed(2), 'margin %' + s.marj.toFixed(1), '| loss-making orders', s.zarar, '| missing cost', s.eksik);
+console.log('Rising patterns'); console.table(M.radar(v()).l.map((x) => ({ pattern: x.ad, products: x.n, last7: x.q, weeklyBefore: Math.round(x.o), times: +x.kat.toFixed(1) })));
+console.log('Discount compliance', M.yonetmelik(v(d.fiyat)).n);
+console.log('Category forecast'); console.table(M.katplan(v()).l.map((x) => ({ category: x.kt, last30: x.s, next30: x.T[0], stock: x.stok, action: x.a })));
+console.log('Feed issues', M.feed(v()).n);
