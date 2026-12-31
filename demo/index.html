@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Commerce Analytics Engine demo</title>
+<style>
+:root{--z:#f4f6f3;--k:#fff;--y:#17312b;--s:#566b65;--c:#d8dfda;--v:#0e6b56;--o:#c4561f;--r:#a63232}
+*{box-sizing:border-box}body{margin:0;background:var(--z);color:var(--y);font:16px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}main{max-width:1180px;margin:auto;padding:36px 20px 64px}
+h1{font-size:clamp(28px,4.5vw,42px);line-height:1.1;letter-spacing:-.02em;margin:0 0 8px}p{margin:0;color:var(--s);max-width:66ch}h2{font-size:20px;margin:0 0 4px}
+.g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:28px}section{background:var(--k);border:1px solid var(--c);border-radius:10px;padding:20px;min-width:0}.w{grid-column:1/-1}
+.b{display:grid;grid-template-columns:110px 1fr auto;gap:4px 12px;align-items:center;margin-top:9px;font-size:15px}.b u{height:14px;background:var(--z);border-radius:3px;overflow:hidden}.b s{display:block;height:100%;background:var(--v);border-radius:3px}.b.uy s{background:var(--o)}
+.t{overflow-x:auto;margin-top:12px}table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;padding:8px 10px 8px 0;border-bottom:1px solid var(--c);white-space:nowrap}th{font-weight:500;color:var(--s)}.n{text-align:right}tr:last-child td{border:0}.z{color:var(--r);font-weight:600}.i{color:var(--v);font-weight:600}
+.big{font-size:32px;font-weight:700;line-height:1.1;margin:12px 0 2px}@media(max-width:760px){.g{grid-template-columns:1fr}}
+</style></head><body><main><h1>Commerce Analytics Engine</h1><p>Panelin hesap modülleri, tarayıcıda uydurma veriyle çalışıyor. 118 müşteri, 12 ürün ve 460 günlük satış geçmişi üretilmiştir.</p><div class="g" id="g">Hesaplanıyor…</div></main>
+<script>
+(async()=>{
+const al=u=>fetch(u).then(r=>{if(!r.ok)throw new Error(u);return r.text()}),[a,m,d]=await Promise.all(['../adapter.gs','../Modules.gs','../sample-data.js'].map(al));
+(0,eval)(a);(0,eval)(m);const module={};new Function('module',d)(module);const D=module.exports(),M=DASH_MODUL2;
+const v=ek=>({bugun:D.bugun,ilk:D.geri(460),kat:D.kat,gun:D.gun,ek}),ar={bas:D.geri(29),bit:D.bugun,obas:D.geri(59),obit:D.geri(30)};
+const L=n=>Math.round(n).toLocaleString('tr-TR')+' ₺',E=s=>String(s).replace(/[&<]/g,c=>c==='&'?'&amp;':'&lt;');
+const AD={sampiyon:'Şampiyon',sadik:'Sadık',potansiyel:'Potansiyel',yeni:'Yeni',risk:'Riskte',uyku:'Uykuda',kayip:'Kayıp'};
+const tb=(b,r)=>`<div class="t"><table><tr>${b.map(x=>`<th class="${x[1]||''}">${x[0]}</th>`).join('')}</tr>${r.map(s=>`<tr>${s.map((h,i)=>`<td class="${b[i][1]||''}">${h}</td>`).join('')}</tr>`).join('')}</table></div>`;
+const S=M.rfm(v(D.crm)).S,mx=Math.max(...S.map(x=>x.n)),K=M.trendyolsiparis(v({siparisler:D.pazar,kargo:{},kapsamMin:null}),ar),R=M.radar(v()).l[0],I=M.ikinci(v(D.crm)),Y=M.yonetmelik(v(D.fiyat)),P=M.katplan(v()).l;
+g.innerHTML=`<section><h2>Müşteri segmentleri</h2><p>Kime sadakat, kime geri kazanma mesajı gitmeli?</p>${S.map(x=>`<div class="b ${/risk|uyku|kayip/.test(x.k)?'uy':''}"><span>${AD[x.k]}</span><u><s style="width:${x.n/mx*100}%"></s></u><b>${x.n}</b></div>`).join('')}</section>
+<section><h2>Pazaryeri net kârı</h2><p>Komisyon, kargo, hizmet bedeli ve stopaj düşüldükten sonra.</p><div class="big">${L(K.t.net)}</div><p>Marj %${K.t.marj.toFixed(1).replace('.',',')}. ${K.t.zarar} sipariş zararda, ${K.t.eksik} siparişin maliyeti eksik.</p>${tb([['Zarardaki sipariş'],['Net','n'],['Neden']],K.l.filter(x=>x.s==='z').map(x=>[E(x.no),`<span class="z">${L(x.net)}</span>`,E(x.nd)]))}</section>
+<section><h2>Yükselen ürün grubu</h2><p>Ürün adlarındaki ortak kelimelerden bulunur.</p><div class="big">${R?E(R.ad):'Yok'}</div><p>${R?`Son 7 günde ${R.q} adet. Önceki haftaların ${R.kat.toFixed(1).replace('.',',')} katı.`:''}</p></section>
+<section><h2>İkinci sipariş</h2><p>Bir kez alan müşteriye ne önermeli?</p><div class="big">${I.md} gün</div><p>İki sipariş arasındaki orta süre. ${I.n} müşterinin ${I.iki} tanesi yeniden almış, ${I.L.filter(x=>x[6]).length} müşteri için stokta öneri hazır.</p></section>
+<section class="w"><h2>Kategori planı</h2><p>Geçen yılın aynı dönemi ve bu yılın büyümesiyle önümüzdeki 30 gün.</p>${tb([['Kategori'],['Son 30 gün','n'],['Tahmin','n'],['Stok','n'],['Öneri']],P.map(x=>[x.kt,x.s,x.T[0],x.stok,x.a||'Bu hızla devam']))}</section>
+<section class="w"><h2>İndirim kontrolü</h2><p>${Y.n.ilan} indirimli üründen ${Y.n.aykiri} tanesinin üstü çizili fiyatı, indirim öncesindeki en düşük fiyattan yüksek.</p>${tb([['Ürün'],['Fiyat','n'],['Üstü çizili','n'],['Önceki en düşük','n'],['Sonuç']],Y.l.map(x=>[E(x.ad),L(x.f),L(x.lf),L(x.ref),x.d==='aykiri'?'<span class="z">Düzeltilmeli</span>':'<span class="i">Uygun</span>']))}</section>`;
+})().catch(e=>{g.textContent='Demo açılamadı: '+e.message});
+</script></body></html>
