@@ -1,32 +1,51 @@
 # Commerce Analytics Engine
 
+The calculation modules behind a commerce dashboard: customers, profit, prices, stock and demand.
+
 **Okan Karakoç** · [LinkedIn](https://www.linkedin.com/in/okankarakoc/) · [All projects](https://github.com/okankrkc/commerce-toolkit)
 
-Calculation modules from a Google Sheets and Apps Script commerce dashboard.
+**[Open the live demo](https://okankrkc.github.io/commerce-analytics-engine/demo/)**
 
-> 🇹🇷 Site, pazaryeri ve Google Analytics verisini birlikte yorumlayan panelin analiz modülleri.
+![Demo report with segments, profit, trends and category plan](screenshots/report.png)
 
-| Module | Output |
-|---|---|
-| `rfm`, `musteri` | Customer segments and customer list |
-| `zaman` | Expected next purchase date, overdue customers |
-| `ikinci` | What customers buy second, with a suggestion that is in stock in their size |
-| `trendyol`, `trendyolsiparis`, `trendyolurun` | Marketplace revenue, profit per order, break-even price, channel comparison |
-| `yonetmelik` | Checks the list price against the lowest price in the 10 days before a discount |
-| `radar` | Product name patterns that are selling faster than usual |
-| `katplan`, `ozelgun`, `katopt` | Category forecast, seasonal demand start, category sorting score |
-| `urunanaliz`, `feed`, `dun` | Views versus sales, product feed issues, yesterday's summary |
+## Why it exists
 
-`Modules.gs` is the original module code. `adapter.gs` is a small data layer written for this repository, so the calculations run on sample data. The Google Sheets reader, the platform integrations and the dashboard screens are not included, so functions that read live data (`DASH_EK`, `dashGenel`) need your own data layer.
+Website sales, marketplace orders and traffic data lived on separate screens. Simple questions took a long time: Which orders lost money after commission and shipping? Which customers are about to leave? What will run out first? Ready-made tools answered some of these, but not with our cost data.
+
+## What I built
+
+- Customer segments, expected next purchase and second-order suggestions
+- Profit and break-even price for each marketplace order, with the reason for a loss
+- Discount compliance, trend radar, category forecast and product feed checks
+
+## What changed along the way
+
+The most important rule came from a mistake to avoid: an order with no product cost must not look profitable. Such orders are listed separately and never enter the total. Shipping also moved from an average to the real invoice, because an average hides loss-making orders.
+
+## Limits and next steps
+
+- **Not the full dashboard.** This repository has the calculations. The spreadsheet reader, platform connections and original screens are not included.
+- **Forecasts are simple.** They use last year's sales and recent growth. They do not know about campaigns or price changes.
+- **Compact code.** The original modules are dense and use Turkish names. Splitting them into smaller files is the next step.
+
+## Türkçe hikâye
+
+Site satışı, pazaryeri siparişleri ve trafik ayrı ekranlardaydı. "Hangi sipariş zarar ettirdi, hangi müşteri gidiyor, hangi ürün bitecek?" gibi sorular uzun sürüyordu. En önemli kural şu oldu: maliyeti bilinmeyen sipariş kârlı görünmesin.
+
+## Technical notes
+
+`Modules.gs` is the original module code for Google Apps Script. `adapter.gs` and the sample data were written for this repository.
 
 ```bash
 node run-demo.js
 node --test
 ```
 
-## Notes
+Built in December 2026.
 
-- Company names, credentials and business data have been removed. All sample data is fictional.
-- Code comments, identifiers and interface text are in Turkish, as in the original project.
-- Requirements, business rules and testing by Okan Karakoç. Code developed with Claude (AI).
+## About this repository
+
+- Brand names, credentials and business data have been removed. Products, prices and people are fictional, and product photos are replaced with drawings.
+- Interface text and code comments are in Turkish, as in the original.
+- I defined the need, the rules and the priorities, reviewed each version and made the decisions. Code and visuals were developed with Claude (AI).
 - No license is granted yet. Please contact me before reusing the code.
